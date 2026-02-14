@@ -3,23 +3,87 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import AppLayout from "@/components/AppLayout";
+import AuthPage from "./pages/Auth";
+import OrcamentosPage from "./pages/Orcamentos";
+import ClientesPage from "./pages/Clientes";
+import ProdutosPage from "./pages/Produtos";
+import ConfiguracoesPage from "./pages/Configuracoes";
+import NovoOrcamentoPage from "./pages/NovoOrcamento";
+import PropostaPage from "./pages/Proposta";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/auth" element={<AuthPage />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <AppLayout><OrcamentosPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/clientes"
+        element={
+          <ProtectedRoute>
+            <AppLayout><ClientesPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/produtos"
+        element={
+          <ProtectedRoute>
+            <AppLayout><ProdutosPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/configuracoes"
+        element={
+          <ProtectedRoute>
+            <AppLayout><ConfiguracoesPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/orcamentos/novo"
+        element={
+          <ProtectedRoute>
+            <AppLayout><NovoOrcamentoPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/orcamentos/:id/proposta"
+        element={
+          <ProtectedRoute>
+            <PropostaPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

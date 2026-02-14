@@ -1,0 +1,290 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useClientes, useCreateCliente } from "@/hooks/useClientes";
+import { useProdutosAtivos } from "@/hooks/useProdutos";
+import { useCreateOrcamento } from "@/hooks/useOrcamentos";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Trash2, Save, Eye } from "lucide-react";
+
+interface OrcamentoItem {
+  produto_id: string | null;
+  descricao_item: string;
+  quantidade: number;
+  valor_unitario: number;
+}
+
+export default function NovoOrcamentoPage() {
+  const { data: clientes } = useClientes();
+  const { data: produtos } = useProdutosAtivos();
+  const createOrcamento = useCreateOrcamento();
+  const createCliente = useCreateCliente();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const [clienteId, setClienteId] = useState("");
+  const [validade, setValidade] = useState("Proposta válida por 10 dias");
+  const [condicoes, setCondicoes] = useState("50% na assinatura, 50% na entrega");
+  const [observacoes, setObservacoes] = useState("");
+  const [itens, setItens] = useState<OrcamentoItem[]>([]);
+
+  // Quick new client modal
+  const [clienteModal, setClienteModal] = useState(false);
+  const [novoCliente, setNovoCliente] = useState({ nome: "", empresa: "", email: "", telefone: "" });
+
+  const addItem = () => {
+    setItens([...itens, { produto_id: null, descricao_item: "", quantidade: 1, valor_unitario: 0 }]);
+  };
+
+  const updateItem = (index: number, updates: Partial<OrcamentoItem>) => {
+    setItens(itens.map((item, i) => (i === index ? { ...item, ...updates } : item)));
+  };
+
+  const removeItem = (index: number) => {
+    setItens(itens.filter((_, i) => i !== index));
+  };
+
+  const selectProduto = (index: number, produtoId: string) => {
+    const produto = produtos?.find((p) => p.id === produtoId);
+    if (produto) {
+      updateItem(index, {
+        produto_id: produtoId,
+        descricao_item: produto.descricao || produto.nome,
+        valor_unitario: produto.valor_padrao,
+      });
+    }
+  };
+
+  const subtotal = itens.reduce((sum, item) => sum + item.quantidade * item.valor_unitario, 0);
+
+  const formatCurrency = (v: number) =>
+    new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+
+  const handleSave = async (redirect?: string) => {
+    if (!clienteId) {
+      toast({ title: "Selecione um cliente", variant: "destructive" });
+      return;
+    }
+    if (itens.length === 0) {
+      toast({ title: "Adicione pelo menos um item", variant: "destructive" });
+      return;
+    }
+
+    try {
+      const orcamento = await createOrcamento.mutateAsync({
+        cliente_id: clienteId,
+        validade,
+        condicoes_pagamento: condicoes,
+        observacoes_gerais: observacoes,
+        valor_total: subtotal,
+        itens: itens.map((item) => ({
+          ...item,
+          valor_total_item: item.quantidade * item.valor_unitario,
+        })),
+      });
+      toast({ title: "Orçamento salvo com sucesso" });
+      if (redirect === "proposta") {
+        navigate(`/orcamentos/${orcamento.id}/proposta`);
+      } else {
+        navigate("/");
+      }
+    } catch {
+      toast({ title: "Erro ao salvar orçamento, tente novamente", variant: "destructive" });
+    }
+  };
+
+  const handleCreateCliente = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const c = await createCliente.mutateAsync(novoCliente);
+      setClienteId(c.id);
+      setClienteModal(false);
+      setNovoCliente({ nome: "", empresa: "", email: "", telefone: "" });
+      toast({ title: "Cliente criado com sucesso" });
+    } catch {
+      toast({ title: "Erro ao criar cliente", variant: "destructive" });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold">Criar orçamento</h1>
+        <p className="text-sm text-muted-foreground">Monte a proposta para seu cliente</p>
+      </div>
+
+      {/* Cliente */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Cliente</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <Select value={clienteId} onValueChange={setClienteId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecionar cliente" />
+                </SelectTrigger>
+                <SelectContent>
+                  {clientes?.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.nome} {c.empresa ? `(${c.empresa})` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Dialog open={clienteModal} onOpenChange={setClienteModal}>
+              <DialogTrigger asChild>
+                <Button variant="outline"><Plus className="mr-2 h-4 w-4" />Novo cliente</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Novo cliente</DialogTitle></DialogHeader>
+                <form onSubmit={handleCreateCliente} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Nome *</Label>
+                    <Input value={novoCliente.nome} onChange={(e) => setNovoCliente({ ...novoCliente, nome: e.target.value })} required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Empresa</Label>
+                    <Input value={novoCliente.empresa} onChange={(e) => setNovoCliente({ ...novoCliente, empresa: e.target.value })} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>E-mail</Label>
+                      <Input value={novoCliente.email} onChange={(e) => setNovoCliente({ ...novoCliente, email: e.target.value })} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Telefone</Label>
+                      <Input value={novoCliente.telefone} onChange={(e) => setNovoCliente({ ...novoCliente, telefone: e.target.value })} />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={() => setClienteModal(false)}>Cancelar</Button>
+                    <Button type="submit">Salvar</Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Itens */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-lg">Itens do orçamento</CardTitle>
+          <Button variant="outline" size="sm" onClick={addItem}>
+            <Plus className="mr-2 h-4 w-4" />Adicionar item
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {itens.length === 0 && (
+            <p className="py-8 text-center text-muted-foreground">Clique em "Adicionar item" para começar</p>
+          )}
+          {itens.map((item, index) => (
+            <div key={index} className="rounded-lg border p-4 space-y-3">
+              <div className="flex items-start gap-2">
+                <div className="flex-1 space-y-3">
+                  <div>
+                    <Label>Produto</Label>
+                    <Select value={item.produto_id || ""} onValueChange={(v) => selectProduto(index, v)}>
+                      <SelectTrigger><SelectValue placeholder="Selecionar produto" /></SelectTrigger>
+                      <SelectContent>
+                        {produtos?.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>{p.nome} — {formatCurrency(p.valor_padrao)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Descrição do item</Label>
+                    <Textarea
+                      value={item.descricao_item}
+                      onChange={(e) => updateItem(index, { descricao_item: e.target.value })}
+                      placeholder="Descrição que aparecerá na proposta"
+                      rows={2}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <Label>Quantidade</Label>
+                      <Input
+                        type="number"
+                        min="1"
+                        value={item.quantidade}
+                        onChange={(e) => updateItem(index, { quantidade: parseInt(e.target.value) || 1 })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Valor unitário (R$)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={item.valor_unitario}
+                        onChange={(e) => updateItem(index, { valor_unitario: parseFloat(e.target.value) || 0 })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Valor total do item</Label>
+                      <Input value={formatCurrency(item.quantidade * item.valor_unitario)} disabled className="bg-muted" />
+                    </div>
+                  </div>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => removeItem(index)} className="mt-6">
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Resumo */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Resumo do orçamento</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between rounded-lg bg-muted p-4">
+            <span className="text-lg font-semibold">Total</span>
+            <span className="text-2xl font-bold text-primary">{formatCurrency(subtotal)}</span>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Validade da proposta</Label>
+              <Input value={validade} onChange={(e) => setValidade(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Condições de pagamento</Label>
+              <Input value={condicoes} onChange={(e) => setCondicoes(e.target.value)} />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Observações gerais</Label>
+            <Textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} placeholder="Observações adicionais para a proposta" rows={3} />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Actions */}
+      <div className="flex flex-wrap gap-3 justify-end">
+        <Button variant="outline" onClick={() => handleSave()} disabled={createOrcamento.isPending}>
+          <Save className="mr-2 h-4 w-4" />
+          {createOrcamento.isPending ? "Salvando..." : "Salvar rascunho"}
+        </Button>
+        <Button onClick={() => handleSave("proposta")} disabled={createOrcamento.isPending}>
+          <Eye className="mr-2 h-4 w-4" />
+          Visualizar proposta
+        </Button>
+      </div>
+    </div>
+  );
+}
