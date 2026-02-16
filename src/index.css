@@ -8,40 +8,28 @@
   :root {
     --background: 210 20% 97%;
     --foreground: 220 20% 15%;
-
     --card: 0 0% 100%;
     --card-foreground: 220 20% 15%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 220 20% 15%;
-
     --primary: 215 80% 48%;
     --primary-foreground: 0 0% 100%;
-
     --secondary: 210 20% 93%;
     --secondary-foreground: 220 20% 25%;
-
     --muted: 210 15% 95%;
     --muted-foreground: 215 12% 50%;
-
     --accent: 210 20% 93%;
     --accent-foreground: 220 20% 15%;
-
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-
     --success: 142 72% 40%;
     --success-foreground: 0 0% 100%;
-
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
-
     --border: 214 20% 88%;
     --input: 214 20% 88%;
     --ring: 215 80% 48%;
-
     --radius: 0.5rem;
-
     --sidebar-background: 220 20% 15%;
     --sidebar-foreground: 210 15% 85%;
     --sidebar-primary: 215 80% 55%;
@@ -93,7 +81,7 @@
   }
 }
 
-/* Print styles for proposal page */
+/* Print styles for multi-page proposal */
 @media print {
   body {
     background: white !important;
@@ -111,14 +99,35 @@
     max-width: none !important;
   }
 
-  .print-proposal > div {
+  .print-proposal > .proposal-page {
+    page-break-after: always;
+    page-break-inside: avoid;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
-    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-proposal > .proposal-page:last-child {
+    page-break-after: auto;
+  }
+
+  .print-proposal > .proposal-page img {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .print-proposal {
+    gap: 0 !important;
   }
 
   @page {
-    margin: 2cm;
+    margin: 0;
+    size: A4;
+  }
+
+  /* Content page needs some padding */
+  .print-proposal > .proposal-page:nth-child(2) {
+    padding: 2cm !important;
   }
 }

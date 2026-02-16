@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import { Tables, TablesInsert } from "@/integrations/supabase/types";
 
 type EmpresaConfig = Tables<"empresa_config">;
 
@@ -19,7 +19,6 @@ export function useSaveEmpresaConfig() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (config: Partial<EmpresaConfig>) => {
-      // Check if config exists
       const { data: existing } = await supabase.from("empresa_config").select("id").maybeSingle();
       
       if (existing) {
@@ -40,6 +39,39 @@ export function useSaveEmpresaConfig() {
         if (error) throw error;
         return data;
       }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["empresa_config"] }),
+  });
+}
+
+export function useUploadLogo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const ext = file.name.split(".").pop();
+      const fileName = `logo-${Date.now()}.${ext}`;
+      const filePath = `logos/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("empresa-assets")
+        .upload(filePath, file, { upsert: true });
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("empresa-assets")
+        .getPublicUrl(filePath);
+
+      const logoUrl = urlData.publicUrl;
+
+      // Save URL to empresa_config
+      const { data: existing } = await supabase.from("empresa_config").select("id").maybeSingle();
+      if (existing) {
+        await supabase.from("empresa_config").update({ logo_url: logoUrl }).eq("id", existing.id);
+      } else {
+        await supabase.from("empresa_config").insert({ logo_url: logoUrl } as TablesInsert<"empresa_config">);
+      }
+
+      return logoUrl;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["empresa_config"] }),
   });
