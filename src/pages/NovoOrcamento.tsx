@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useClientes, useCreateCliente } from "@/hooks/useClientes";
 import { useProdutosAtivos } from "@/hooks/useProdutos";
 import { useCreateOrcamento } from "@/hooks/useOrcamentos";
+import { useEmpresaConfig } from "@/hooks/useEmpresaConfig";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -23,16 +24,30 @@ interface OrcamentoItem {
 export default function NovoOrcamentoPage() {
   const { data: clientes } = useClientes();
   const { data: produtos } = useProdutosAtivos();
+  const { data: empresaConfig } = useEmpresaConfig();
   const createOrcamento = useCreateOrcamento();
   const createCliente = useCreateCliente();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   const [clienteId, setClienteId] = useState("");
+  const [tituloProposta, setTituloProposta] = useState("");
+  const [objeto, setObjeto] = useState("");
+  const [prazoEntrega, setPrazoEntrega] = useState("");
+  const [nomeResponsavel, setNomeResponsavel] = useState("");
+  const [cidade, setCidade] = useState("");
   const [validade, setValidade] = useState("Proposta válida por 10 dias");
   const [condicoes, setCondicoes] = useState("50% na assinatura, 50% na entrega");
   const [observacoes, setObservacoes] = useState("");
   const [itens, setItens] = useState<OrcamentoItem[]>([]);
+
+  // Pre-fill from empresa config
+  useEffect(() => {
+    if (empresaConfig) {
+      if ((empresaConfig as any).nome_responsavel) setNomeResponsavel((empresaConfig as any).nome_responsavel);
+      if ((empresaConfig as any).cidade) setCidade((empresaConfig as any).cidade);
+    }
+  }, [empresaConfig]);
 
   // Quick new client modal
   const [clienteModal, setClienteModal] = useState(false);
@@ -83,6 +98,11 @@ export default function NovoOrcamentoPage() {
         condicoes_pagamento: condicoes,
         observacoes_gerais: observacoes,
         valor_total: subtotal,
+        titulo_proposta: tituloProposta || undefined,
+        objeto: objeto || undefined,
+        prazo_entrega: prazoEntrega || undefined,
+        nome_responsavel: nomeResponsavel || undefined,
+        cidade: cidade || undefined,
         itens: itens.map((item) => ({
           ...item,
           valor_total_item: item.quantidade * item.valor_unitario,
@@ -118,6 +138,23 @@ export default function NovoOrcamentoPage() {
         <h1 className="font-display text-2xl font-bold">Criar orçamento</h1>
         <p className="text-sm text-muted-foreground">Monte a proposta para seu cliente</p>
       </div>
+
+      {/* Dados da proposta */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Dados da proposta</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Título da proposta</Label>
+            <Input value={tituloProposta} onChange={(e) => setTituloProposta(e.target.value)} placeholder="Ex: Proposta de Produção de Podcast" />
+          </div>
+          <div className="space-y-2">
+            <Label>Objeto</Label>
+            <Textarea value={objeto} onChange={(e) => setObjeto(e.target.value)} placeholder="Descrição do serviço que será prestado" rows={3} />
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Cliente */}
       <Card>
@@ -257,14 +294,28 @@ export default function NovoOrcamentoPage() {
             <span className="text-lg font-semibold">Total</span>
             <span className="text-2xl font-bold text-primary">{formatCurrency(subtotal)}</span>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label>Validade da proposta</Label>
               <Input value={validade} onChange={(e) => setValidade(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label>Condições de pagamento</Label>
-              <Input value={condicoes} onChange={(e) => setCondicoes(e.target.value)} />
+              <Textarea value={condicoes} onChange={(e) => setCondicoes(e.target.value)} rows={2} />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Prazo de entrega</Label>
+            <Textarea value={prazoEntrega} onChange={(e) => setPrazoEntrega(e.target.value)} placeholder="Ex: 15 dias úteis após aprovação" rows={2} />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Cidade (assinatura)</Label>
+              <Input value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Ex: São Paulo" />
+            </div>
+            <div className="space-y-2">
+              <Label>Nome do responsável</Label>
+              <Input value={nomeResponsavel} onChange={(e) => setNomeResponsavel(e.target.value)} placeholder="Ex: João Silva - Diretor" />
             </div>
           </div>
           <div className="space-y-2">

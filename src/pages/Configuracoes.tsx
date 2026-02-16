@@ -23,6 +23,8 @@ export default function ConfiguracoesPage() {
     redes_sociais: "",
     logo_url: "",
     texto_rodape: "",
+    cidade: "",
+    nome_responsavel: "",
   });
 
   useEffect(() => {
@@ -38,6 +40,8 @@ export default function ConfiguracoesPage() {
         redes_sociais: config.redes_sociais || "",
         logo_url: config.logo_url || "",
         texto_rodape: config.texto_rodape || "",
+        cidade: (config as any).cidade || "",
+        nome_responsavel: (config as any).nome_responsavel || "",
       });
     }
   }, [config]);
@@ -121,6 +125,16 @@ export default function ConfiguracoesPage() {
             <div className="space-y-2">
               <Label>Texto padrão de rodapé da proposta</Label>
               <Textarea value={form.texto_rodape} onChange={(e) => set("texto_rodape", e.target.value)} placeholder="Termos, condições ou observações padrão que aparecerão no rodapé das propostas" rows={4} />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Cidade (assinatura das propostas)</Label>
+                <Input value={form.cidade} onChange={(e) => set("cidade", e.target.value)} placeholder="Ex: São Paulo" />
+              </div>
+              <div className="space-y-2">
+                <Label>Nome/cargo do responsável</Label>
+                <Input value={form.nome_responsavel} onChange={(e) => set("nome_responsavel", e.target.value)} placeholder="Ex: João Silva - Diretor" />
+              </div>
             </div>
             <div className="flex justify-end">
               <Button type="submit" disabled={saveConfig.isPending}>

@@ -46,6 +46,7 @@ export type Database = {
       }
       empresa_config: {
         Row: {
+          cidade: string | null
           cnpj: string | null
           created_at: string
           email: string | null
@@ -53,6 +54,7 @@ export type Database = {
           id: string
           logo_url: string | null
           nome_fantasia: string | null
+          nome_responsavel: string | null
           razao_social: string | null
           redes_sociais: string | null
           site: string | null
@@ -61,6 +63,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          cidade?: string | null
           cnpj?: string | null
           created_at?: string
           email?: string | null
@@ -68,6 +71,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           nome_fantasia?: string | null
+          nome_responsavel?: string | null
           razao_social?: string | null
           redes_sociais?: string | null
           site?: string | null
@@ -76,6 +80,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cidade?: string | null
           cnpj?: string | null
           created_at?: string
           email?: string | null
@@ -83,6 +88,7 @@ export type Database = {
           id?: string
           logo_url?: string | null
           nome_fantasia?: string | null
+          nome_responsavel?: string | null
           razao_social?: string | null
           redes_sociais?: string | null
           site?: string | null
@@ -139,35 +145,50 @@ export type Database = {
       }
       orcamentos: {
         Row: {
+          cidade: string | null
           cliente_id: string | null
           condicoes_pagamento: string | null
           created_at: string
           data_criacao: string
           id: string
+          nome_responsavel: string | null
+          objeto: string | null
           observacoes_gerais: string | null
+          prazo_entrega: string | null
           status: string
+          titulo_proposta: string | null
           validade: string | null
           valor_total: number
         }
         Insert: {
+          cidade?: string | null
           cliente_id?: string | null
           condicoes_pagamento?: string | null
           created_at?: string
           data_criacao?: string
           id?: string
+          nome_responsavel?: string | null
+          objeto?: string | null
           observacoes_gerais?: string | null
+          prazo_entrega?: string | null
           status?: string
+          titulo_proposta?: string | null
           validade?: string | null
           valor_total?: number
         }
         Update: {
+          cidade?: string | null
           cliente_id?: string | null
           condicoes_pagamento?: string | null
           created_at?: string
           data_criacao?: string
           id?: string
+          nome_responsavel?: string | null
+          objeto?: string | null
           observacoes_gerais?: string | null
+          prazo_entrega?: string | null
           status?: string
+          titulo_proposta?: string | null
           validade?: string | null
           valor_total?: number
         }

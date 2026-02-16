@@ -43,6 +43,11 @@ interface CreateOrcamentoData {
   condicoes_pagamento: string;
   observacoes_gerais: string;
   valor_total: number;
+  titulo_proposta?: string;
+  objeto?: string;
+  prazo_entrega?: string;
+  nome_responsavel?: string;
+  cidade?: string;
   itens: {
     produto_id: string | null;
     descricao_item: string;
