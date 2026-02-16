@@ -30,6 +30,9 @@ export default function PropostaPage() {
     );
   }
 
+  const dataFormatada = format(new Date(orcamento.data_criacao), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+  const cidadeAssinatura = (orcamento as any).cidade || (empresa as any)?.cidade || "";
+
   return (
     <div className="min-h-screen bg-background">
       {/* Toolbar */}
@@ -44,109 +47,123 @@ export default function PropostaPage() {
 
       {/* Proposal content */}
       <div className="print-proposal mx-auto max-w-3xl p-8 md:p-12">
-        <div className="rounded-lg border bg-card p-8 shadow-sm md:p-12 print:border-0 print:shadow-none">
-          {/* Header */}
-          <div className="mb-8 flex items-start justify-between border-b pb-8">
-            <div>
-              {empresa?.logo_url && (
-                <img src={empresa.logo_url} alt="Logo" className="mb-4 h-14 object-contain" />
-              )}
-              <h1 className="font-display text-2xl font-bold text-foreground">
-                {empresa?.nome_fantasia || "Sua Empresa"}
-              </h1>
-              {empresa?.razao_social && (
-                <p className="text-sm text-muted-foreground">{empresa.razao_social}</p>
-              )}
-              {empresa?.cnpj && (
-                <p className="text-sm text-muted-foreground">CNPJ: {empresa.cnpj}</p>
-              )}
-            </div>
-            <div className="text-right text-sm text-muted-foreground">
-              {empresa?.endereco && <p>{empresa.endereco}</p>}
-              {empresa?.email && <p>{empresa.email}</p>}
-              {empresa?.telefone && <p>{empresa.telefone}</p>}
-              {empresa?.site && <p>{empresa.site}</p>}
-            </div>
-          </div>
+        <div className="rounded-lg border bg-card p-8 shadow-sm md:p-12 print:border-0 print:shadow-none print:p-0">
 
-          {/* Proposal title */}
-          <div className="mb-8">
-            <h2 className="mb-1 font-display text-xl font-bold text-primary">PROPOSTA COMERCIAL</h2>
-            <p className="text-sm text-muted-foreground">
-              Data: {format(new Date(orcamento.data_criacao), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+          {/* Logo */}
+          {empresa?.logo_url && (
+            <div className="mb-6">
+              <img src={empresa.logo_url} alt="Logo" className="h-12 object-contain" />
+            </div>
+          )}
+
+          {/* Título da proposta */}
+          <h1 className="mb-6 text-xl font-bold text-foreground">
+            {(orcamento as any).titulo_proposta || "Proposta Comercial"}
+          </h1>
+
+          {/* Destinatário */}
+          <div className="mb-6 text-sm leading-relaxed">
+            <p>
+              <strong>Para:</strong> {orcamento.clientes?.empresa || orcamento.clientes?.nome}
             </p>
-          </div>
-
-          {/* Client info */}
-          <div className="mb-8 rounded-lg bg-muted p-5">
-            <h3 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Proposta para</h3>
-            <p className="text-lg font-semibold">{orcamento.clientes?.nome}</p>
-            {orcamento.clientes?.empresa && (
-              <p className="text-muted-foreground">{orcamento.clientes.empresa}</p>
+            {orcamento.clientes?.empresa && orcamento.clientes?.nome && (
+              <p><strong>A/C:</strong> {orcamento.clientes.nome}</p>
             )}
           </div>
 
-          {/* Items table */}
-          <div className="mb-8">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b-2 border-primary">
-                  <th className="pb-3 text-left font-semibold">Item</th>
-                  <th className="pb-3 text-left font-semibold">Descrição</th>
-                  <th className="pb-3 text-center font-semibold">Qtd.</th>
-                  <th className="pb-3 text-right font-semibold">Valor unitário</th>
-                  <th className="pb-3 text-right font-semibold">Valor total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orcamento.orcamento_itens?.map((item, i) => (
-                  <tr key={item.id} className="border-b">
-                    <td className="py-3 font-medium">{i + 1}</td>
-                    <td className="py-3">{item.descricao_item}</td>
-                    <td className="py-3 text-center">{item.quantidade}</td>
-                    <td className="py-3 text-right">{formatCurrency(item.valor_unitario)}</td>
-                    <td className="py-3 text-right font-medium">{formatCurrency(item.valor_total_item)}</td>
-                  </tr>
+          {/* Objeto */}
+          {(orcamento as any).objeto && (
+            <div className="mb-6 text-sm leading-relaxed">
+              <p className="font-bold mb-1">Objeto:</p>
+              <p className="text-muted-foreground whitespace-pre-line">{(orcamento as any).objeto}</p>
+            </div>
+          )}
+
+          {/* Itens como lista descritiva */}
+          {orcamento.orcamento_itens && orcamento.orcamento_itens.length > 0 && (
+            <div className="mb-6 text-sm">
+              <p className="font-bold mb-2">Escopo dos serviços:</p>
+              <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                {orcamento.orcamento_itens.map((item) => (
+                  <li key={item.id}>{item.descricao_item}</li>
                 ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Valor */}
+          <div className="mb-6 text-sm">
+            <p className="font-bold mb-2">Valor:</p>
+            <table className="text-sm">
+              <tbody>
+                <tr>
+                  <td className="pr-8 py-1">Valor total</td>
+                  <td className="py-1 font-semibold text-right">{formatCurrency(orcamento.valor_total)}</td>
+                </tr>
               </tbody>
             </table>
           </div>
 
-          {/* Total */}
-          <div className="mb-8 flex justify-end">
-            <div className="w-64 rounded-lg bg-primary p-4 text-primary-foreground">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">Valor total</span>
-                <span className="text-xl font-bold">{formatCurrency(orcamento.valor_total)}</span>
+          {/* Condições de pagamento */}
+          {orcamento.condicoes_pagamento && (
+            <div className="mb-6 text-sm">
+              <p className="font-bold mb-1">Condições de pagamento:</p>
+              <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                {orcamento.condicoes_pagamento.split("\n").filter(Boolean).map((line, i) => (
+                  <li key={i}>{line.trim()}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Prazo de entrega */}
+          {(orcamento as any).prazo_entrega && (
+            <div className="mb-6 text-sm">
+              <p className="font-bold mb-1">Prazo de entrega:</p>
+              <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                {(orcamento as any).prazo_entrega.split("\n").filter(Boolean).map((line: string, i: number) => (
+                  <li key={i}>{line.trim()}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Validade */}
+          {orcamento.validade && (
+            <div className="mb-6 text-sm">
+              <p className="font-bold mb-1">Validade:</p>
+              <p className="text-muted-foreground">{orcamento.validade}</p>
+            </div>
+          )}
+
+          {/* Observações */}
+          {orcamento.observacoes_gerais && (
+            <div className="mb-6 text-sm">
+              <p className="font-bold mb-1">Observações:</p>
+              <p className="text-muted-foreground whitespace-pre-line">{orcamento.observacoes_gerais}</p>
+            </div>
+          )}
+
+          {/* Assinatura */}
+          <div className="mt-12 text-sm">
+            {cidadeAssinatura && (
+              <p>{cidadeAssinatura}, {dataFormatada}</p>
+            )}
+            {!cidadeAssinatura && (
+              <p>{dataFormatada}</p>
+            )}
+            <div className="mt-10 w-64">
+              <div className="border-t border-foreground pt-2">
+                <p className="font-semibold">
+                  {(orcamento as any).nome_responsavel || (empresa as any)?.nome_responsavel || empresa?.nome_fantasia || ""}
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Conditions */}
-          <div className="mb-8 space-y-4 text-sm">
-            {orcamento.validade && (
-              <div>
-                <h4 className="font-semibold">Validade</h4>
-                <p className="text-muted-foreground">{orcamento.validade}</p>
-              </div>
-            )}
-            {orcamento.condicoes_pagamento && (
-              <div>
-                <h4 className="font-semibold">Condições de pagamento</h4>
-                <p className="text-muted-foreground">{orcamento.condicoes_pagamento}</p>
-              </div>
-            )}
-            {orcamento.observacoes_gerais && (
-              <div>
-                <h4 className="font-semibold">Observações</h4>
-                <p className="text-muted-foreground">{orcamento.observacoes_gerais}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Footer */}
+          {/* Rodapé */}
           {empresa?.texto_rodape && (
-            <div className="border-t pt-6 text-xs text-muted-foreground">
+            <div className="mt-8 border-t pt-4 text-xs text-muted-foreground">
               <p>{empresa.texto_rodape}</p>
             </div>
           )}
