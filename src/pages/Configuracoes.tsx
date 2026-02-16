@@ -1,16 +1,19 @@
-import { useState, useEffect } from "react";
-import { useEmpresaConfig, useSaveEmpresaConfig } from "@/hooks/useEmpresaConfig";
+import { useState, useEffect, useRef } from "react";
+import { useEmpresaConfig, useSaveEmpresaConfig, useUploadLogo } from "@/hooks/useEmpresaConfig";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { Upload, X } from "lucide-react";
 
 export default function ConfiguracoesPage() {
   const { data: config, isLoading } = useEmpresaConfig();
   const saveConfig = useSaveEmpresaConfig();
+  const uploadLogo = useUploadLogo();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
     nome_fantasia: "",
@@ -40,8 +43,8 @@ export default function ConfiguracoesPage() {
         redes_sociais: config.redes_sociais || "",
         logo_url: config.logo_url || "",
         texto_rodape: config.texto_rodape || "",
-        cidade: (config as any).cidade || "",
-        nome_responsavel: (config as any).nome_responsavel || "",
+        cidade: config.cidade || "",
+        nome_responsavel: config.nome_responsavel || "",
       });
     }
   }, [config]);
@@ -53,6 +56,18 @@ export default function ConfiguracoesPage() {
       toast({ title: "Configurações salvas com sucesso" });
     } catch {
       toast({ title: "Erro ao salvar configurações", variant: "destructive" });
+    }
+  };
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const url = await uploadLogo.mutateAsync(file);
+      setForm((prev) => ({ ...prev, logo_url: url }));
+      toast({ title: "Logo enviado com sucesso" });
+    } catch {
+      toast({ title: "Erro ao enviar logo", variant: "destructive" });
     }
   };
 
@@ -113,15 +128,49 @@ export default function ConfiguracoesPage() {
                 <Input value={form.redes_sociais} onChange={(e) => set("redes_sociais", e.target.value)} placeholder="@empresa" />
               </div>
             </div>
+
+            {/* Logo upload */}
             <div className="space-y-2">
-              <Label>URL do logotipo</Label>
-              <Input value={form.logo_url} onChange={(e) => set("logo_url", e.target.value)} placeholder="https://exemplo.com/logo.png" />
-              {form.logo_url && (
-                <div className="mt-2">
-                  <img src={form.logo_url} alt="Logo" className="h-16 rounded-md object-contain" onError={(e) => (e.currentTarget.style.display = "none")} />
+              <Label>Logotipo da empresa</Label>
+              <div className="flex items-center gap-4">
+                {form.logo_url ? (
+                  <div className="relative">
+                    <img
+                      src={form.logo_url}
+                      alt="Logo"
+                      className="h-16 rounded-md border object-contain bg-white p-2"
+                      onError={(e) => (e.currentTarget.style.display = "none")}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => set("logo_url", "")}
+                      className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ) : null}
+                <div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleLogoUpload}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadLogo.isPending}
+                  >
+                    <Upload className="mr-2 h-4 w-4" />
+                    {uploadLogo.isPending ? "Enviando..." : "Enviar logo"}
+                  </Button>
                 </div>
-              )}
+              </div>
             </div>
+
             <div className="space-y-2">
               <Label>Texto padrão de rodapé da proposta</Label>
               <Textarea value={form.texto_rodape} onChange={(e) => set("texto_rodape", e.target.value)} placeholder="Termos, condições ou observações padrão que aparecerão no rodapé das propostas" rows={4} />

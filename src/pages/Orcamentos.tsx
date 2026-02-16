@@ -1,11 +1,10 @@
-import { useState } from "react";
 import { useOrcamentos, useDeleteOrcamento } from "@/hooks/useOrcamentos";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Eye, Trash2, FileText } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -20,7 +19,6 @@ const statusMap: Record<string, { label: string; variant: "default" | "secondary
 export default function OrcamentosPage() {
   const { data: orcamentos, isLoading } = useOrcamentos();
   const deleteOrcamento = useDeleteOrcamento();
-  const navigate = useNavigate();
   const { toast } = useToast();
 
   const handleDelete = async (id: string) => {
@@ -35,6 +33,9 @@ export default function OrcamentosPage() {
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+
+  // Reverse to get sequential numbering (oldest = 1)
+  const sortedForNumbering = orcamentos ? [...orcamentos].reverse() : [];
 
   return (
     <div className="space-y-6">
@@ -69,6 +70,7 @@ export default function OrcamentosPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-16">Nº</TableHead>
                   <TableHead>Cliente</TableHead>
                   <TableHead>Data</TableHead>
                   <TableHead>Valor total</TableHead>
@@ -79,8 +81,14 @@ export default function OrcamentosPage() {
               <TableBody>
                 {orcamentos.map((orc) => {
                   const status = statusMap[orc.status] || statusMap.rascunho;
+                  const seqNumber = sortedForNumbering.findIndex((o) => o.id === orc.id) + 1;
                   return (
                     <TableRow key={orc.id}>
+                      <TableCell>
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                          {seqNumber}
+                        </span>
+                      </TableCell>
                       <TableCell className="font-medium">
                         {orc.clientes?.nome || "—"}
                       </TableCell>
