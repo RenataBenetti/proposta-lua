@@ -185,16 +185,7 @@ export default function PropostaPage() {
           )}
         </div>
 
-        {/* ===== PAGE 3: ABOUT US ===== */}
-        <div className="proposal-page overflow-hidden rounded-lg shadow-lg print:shadow-none print:rounded-none">
-          <img
-            src="/proposta/sobre.jpg"
-            alt="Sobre a empresa"
-            className="block w-full"
-          />
-        </div>
-
-        {/* ===== PAGE 4: PODCAST ===== */}
+        {/* ===== PAGE 3: PODCAST ===== */}
         <div className="proposal-page overflow-hidden rounded-lg shadow-lg print:shadow-none print:rounded-none">
           <img
             src="/proposta/portfolio.jpg"
