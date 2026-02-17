@@ -63,7 +63,7 @@ export default function PropostaPage() {
           {/* Logo header */}
           {empresa?.logo_url && (
             <div className="mb-8 border-b pb-6">
-              <img src={empresa.logo_url} alt="Logo" className="h-[60px] print:h-[60px] object-contain" />
+              <img src={empresa.logo_url} alt="Logo" style={{ height: '60px', maxHeight: '60px' }} className="proposal-logo object-contain" />
             </div>
           )}
 
