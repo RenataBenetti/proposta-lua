@@ -55,14 +55,6 @@ export default function PropostaPage() {
             alt="Capa da proposta"
             className="block w-full"
           />
-          {/* Logo overlay on cover */}
-          {empresa?.logo_url && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="rounded-2xl bg-white/90 p-6 shadow-lg backdrop-blur-sm">
-                <img src={empresa.logo_url} alt="Logo" className="h-20 max-w-[240px] object-contain" />
-              </div>
-            </div>
-          )}
         </div>
 
         {/* ===== PAGE 2: PROPOSAL CONTENT ===== */}
