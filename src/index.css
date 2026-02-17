@@ -112,7 +112,7 @@
     page-break-after: auto;
   }
 
-  .print-proposal > .proposal-page img {
+  .print-proposal > .proposal-page img:not(.proposal-logo) {
     width: 100% !important;
     height: auto !important;
   }
