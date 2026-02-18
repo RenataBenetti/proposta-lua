@@ -1,9 +1,9 @@
-
 # Campos predefinidos em Configurações + Correção do erro 404
 
 ## Resumo
 
 Duas mudanças:
+
 1. **Correção do 404**: O link "Voltar" na proposta aponta para `/orcamentos`, mas a listagem está na rota `/`. Vamos corrigir isso.
 2. **Opções predefinidas**: Criar uma seção em Configurações onde você pode cadastrar quantas opções quiser para: Título da Proposta, Objeto, Validade da Proposta e Condições de Pagamento. Na tela de criar/editar orçamento, esses campos terão um seletor com as opções cadastradas (com possibilidade de digitar texto livre também).
 
@@ -41,12 +41,14 @@ Com RLS habilitado permitindo CRUD para usuários autenticados.
 ### 4. Atualização de `Configuracoes.tsx`
 
 Adicionar seção com 4 grupos de opções. Cada grupo terá:
+
 - Lista das opções existentes (com botão de remover)
 - Campo de texto + botão "Adicionar" para inserir nova opção
 
 ### 5. Atualização de `NovoOrcamento.tsx`
 
 Para os campos Título, Objeto, Validade e Condições de Pagamento:
+
 - Adicionar um seletor acima do campo de texto com as opções cadastradas
 - Ao selecionar uma opção, o texto é preenchido no campo
 - O campo permanece editável para personalização
