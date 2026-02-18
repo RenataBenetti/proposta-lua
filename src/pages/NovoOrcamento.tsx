@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useClientes, useCreateCliente } from "@/hooks/useClientes";
 import { useProdutosAtivos } from "@/hooks/useProdutos";
-import { useCreateOrcamento } from "@/hooks/useOrcamentos";
+import { useCreateOrcamento, useUpdateOrcamento, useOrcamento } from "@/hooks/useOrcamentos";
 import { useEmpresaConfig } from "@/hooks/useEmpresaConfig";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,10 +22,14 @@ interface OrcamentoItem {
 }
 
 export default function NovoOrcamentoPage() {
+  const { id } = useParams();
+  const isEditing = !!id;
+  const { data: orcamentoExistente, isLoading: loadingOrcamento } = useOrcamento(id);
   const { data: clientes } = useClientes();
   const { data: produtos } = useProdutosAtivos();
   const { data: empresaConfig } = useEmpresaConfig();
   const createOrcamento = useCreateOrcamento();
+  const updateOrcamento = useUpdateOrcamento();
   const createCliente = useCreateCliente();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -40,14 +44,39 @@ export default function NovoOrcamentoPage() {
   const [condicoes, setCondicoes] = useState("50% na assinatura, 50% na entrega");
   const [observacoes, setObservacoes] = useState("");
   const [itens, setItens] = useState<OrcamentoItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
-  // Pre-fill from empresa config
+  // Pre-fill from existing orcamento when editing
   useEffect(() => {
-    if (empresaConfig) {
+    if (isEditing && orcamentoExistente && !loaded) {
+      setClienteId(orcamentoExistente.cliente_id || "");
+      setTituloProposta(orcamentoExistente.titulo_proposta || "");
+      setObjeto(orcamentoExistente.objeto || "");
+      setPrazoEntrega(orcamentoExistente.prazo_entrega || "");
+      setNomeResponsavel(orcamentoExistente.nome_responsavel || "");
+      setCidade(orcamentoExistente.cidade || "");
+      setValidade(orcamentoExistente.validade || "Proposta válida por 10 dias");
+      setCondicoes(orcamentoExistente.condicoes_pagamento || "");
+      setObservacoes(orcamentoExistente.observacoes_gerais || "");
+      setItens(
+        (orcamentoExistente.orcamento_itens || []).map((item) => ({
+          produto_id: item.produto_id,
+          descricao_item: item.descricao_item,
+          quantidade: item.quantidade,
+          valor_unitario: item.valor_unitario,
+        }))
+      );
+      setLoaded(true);
+    }
+  }, [isEditing, orcamentoExistente, loaded]);
+
+  // Pre-fill from empresa config (only for new)
+  useEffect(() => {
+    if (!isEditing && empresaConfig) {
       if ((empresaConfig as any).nome_responsavel) setNomeResponsavel((empresaConfig as any).nome_responsavel);
       if ((empresaConfig as any).cidade) setCidade((empresaConfig as any).cidade);
     }
-  }, [empresaConfig]);
+  }, [empresaConfig, isEditing]);
 
   // Quick new client modal
   const [clienteModal, setClienteModal] = useState(false);
@@ -81,6 +110,8 @@ export default function NovoOrcamentoPage() {
   const formatCurrency = (v: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
 
+  const isSaving = createOrcamento.isPending || updateOrcamento.isPending;
+
   const handleSave = async (redirect?: string) => {
     if (!clienteId) {
       toast({ title: "Selecione um cliente", variant: "destructive" });
@@ -91,26 +122,35 @@ export default function NovoOrcamentoPage() {
       return;
     }
 
+    const payload = {
+      cliente_id: clienteId,
+      validade,
+      condicoes_pagamento: condicoes,
+      observacoes_gerais: observacoes,
+      valor_total: subtotal,
+      titulo_proposta: tituloProposta || undefined,
+      objeto: objeto || undefined,
+      prazo_entrega: prazoEntrega || undefined,
+      nome_responsavel: nomeResponsavel || undefined,
+      cidade: cidade || undefined,
+      itens: itens.map((item) => ({
+        ...item,
+        valor_total_item: item.quantidade * item.valor_unitario,
+      })),
+    };
+
     try {
-      const orcamento = await createOrcamento.mutateAsync({
-        cliente_id: clienteId,
-        validade,
-        condicoes_pagamento: condicoes,
-        observacoes_gerais: observacoes,
-        valor_total: subtotal,
-        titulo_proposta: tituloProposta || undefined,
-        objeto: objeto || undefined,
-        prazo_entrega: prazoEntrega || undefined,
-        nome_responsavel: nomeResponsavel || undefined,
-        cidade: cidade || undefined,
-        itens: itens.map((item) => ({
-          ...item,
-          valor_total_item: item.quantidade * item.valor_unitario,
-        })),
-      });
+      let orcamentoId: string;
+      if (isEditing) {
+        const updated = await updateOrcamento.mutateAsync({ id: id!, data: payload });
+        orcamentoId = updated.id;
+      } else {
+        const created = await createOrcamento.mutateAsync(payload);
+        orcamentoId = created.id;
+      }
       toast({ title: "Orçamento salvo com sucesso" });
       if (redirect === "proposta") {
-        navigate(`/orcamentos/${orcamento.id}/proposta`);
+        navigate(`/orcamentos/${orcamentoId}/proposta`);
       } else {
         navigate("/");
       }
@@ -134,8 +174,13 @@ export default function NovoOrcamentoPage() {
 
   return (
     <div className="space-y-6">
+      {loadingOrcamento && isEditing ? (
+        <div className="flex items-center justify-center py-12">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        </div>
+      ) : null}
       <div>
-        <h1 className="font-display text-2xl font-bold">Criar orçamento</h1>
+        <h1 className="font-display text-2xl font-bold">{isEditing ? "Editar orçamento" : "Criar orçamento"}</h1>
         <p className="text-sm text-muted-foreground">Monte a proposta para seu cliente</p>
       </div>
 
@@ -327,11 +372,11 @@ export default function NovoOrcamentoPage() {
 
       {/* Actions */}
       <div className="flex flex-wrap gap-3 justify-end">
-        <Button variant="outline" onClick={() => handleSave()} disabled={createOrcamento.isPending}>
+        <Button variant="outline" onClick={() => handleSave()} disabled={isSaving}>
           <Save className="mr-2 h-4 w-4" />
-          {createOrcamento.isPending ? "Salvando..." : "Salvar rascunho"}
+          {isSaving ? "Salvando..." : "Salvar rascunho"}
         </Button>
-        <Button onClick={() => handleSave("proposta")} disabled={createOrcamento.isPending}>
+        <Button onClick={() => handleSave("proposta")} disabled={isSaving}>
           <Eye className="mr-2 h-4 w-4" />
           Visualizar proposta
         </Button>

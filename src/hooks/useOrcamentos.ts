@@ -86,6 +86,43 @@ export function useCreateOrcamento() {
   });
 }
 
+export function useUpdateOrcamento() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: CreateOrcamentoData }) => {
+      const { itens, ...orcamento } = data;
+      const { data: updated, error } = await supabase
+        .from("orcamentos")
+        .update(orcamento)
+        .eq("id", id)
+        .select()
+        .single();
+      if (error) throw error;
+
+      // Remove old items and insert new ones
+      const { error: deleteError } = await supabase
+        .from("orcamento_itens")
+        .delete()
+        .eq("orcamento_id", id);
+      if (deleteError) throw deleteError;
+
+      if (itens.length > 0) {
+        const itensWithOrcamentoId = itens.map((item) => ({
+          ...item,
+          orcamento_id: id,
+        }));
+        const { error: itensError } = await supabase
+          .from("orcamento_itens")
+          .insert(itensWithOrcamentoId);
+        if (itensError) throw itensError;
+      }
+
+      return updated;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orcamentos"] }),
+  });
+}
+
 export function useDeleteOrcamento() {
   const qc = useQueryClient();
   return useMutation({
