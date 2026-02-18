@@ -152,6 +152,7 @@ export type Database = {
           data_criacao: string
           id: string
           nome_responsavel: string | null
+          numero: number
           objeto: string | null
           observacoes_gerais: string | null
           prazo_entrega: string | null
@@ -168,6 +169,7 @@ export type Database = {
           data_criacao?: string
           id?: string
           nome_responsavel?: string | null
+          numero?: number
           objeto?: string | null
           observacoes_gerais?: string | null
           prazo_entrega?: string | null
@@ -184,6 +186,7 @@ export type Database = {
           data_criacao?: string
           id?: string
           nome_responsavel?: string | null
+          numero?: number
           objeto?: string | null
           observacoes_gerais?: string | null
           prazo_entrega?: string | null

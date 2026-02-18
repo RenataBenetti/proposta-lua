@@ -62,6 +62,14 @@ function AppRoutes() {
         }
       />
       <Route
+        path="/orcamentos/:id/editar"
+        element={
+          <ProtectedRoute>
+            <AppLayout><NovoOrcamentoPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/orcamentos/:id/proposta"
         element={
           <ProtectedRoute>

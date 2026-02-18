@@ -70,6 +70,7 @@ export default function PropostaPage() {
           {/* Title */}
           <h1 className="mb-8 text-2xl font-bold text-foreground">
             {orcamento.titulo_proposta || "Proposta Comercial"}
+            {(orcamento as any).numero ? ` #${(orcamento as any).numero}` : ""}
           </h1>
 
           {/* Recipient */}

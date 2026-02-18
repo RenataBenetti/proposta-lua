@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Eye, Trash2, FileText } from "lucide-react";
+import { Plus, Eye, Trash2, FileText, Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -34,8 +34,6 @@ export default function OrcamentosPage() {
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
 
-  // Reverse to get sequential numbering (oldest = 1)
-  const sortedForNumbering = orcamentos ? [...orcamentos].reverse() : [];
 
   return (
     <div className="space-y-6">
@@ -81,12 +79,11 @@ export default function OrcamentosPage() {
               <TableBody>
                 {orcamentos.map((orc) => {
                   const status = statusMap[orc.status] || statusMap.rascunho;
-                  const seqNumber = sortedForNumbering.findIndex((o) => o.id === orc.id) + 1;
                   return (
                     <TableRow key={orc.id}>
                       <TableCell>
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                          {seqNumber}
+                          {(orc as any).numero || "—"}
                         </span>
                       </TableCell>
                       <TableCell className="font-medium">
@@ -101,6 +98,11 @@ export default function OrcamentosPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
+                          <Button variant="ghost" size="icon" asChild>
+                            <Link to={`/orcamentos/${orc.id}/editar`}>
+                              <Pencil className="h-4 w-4" />
+                            </Link>
+                          </Button>
                           <Button variant="ghost" size="icon" asChild>
                             <Link to={`/orcamentos/${orc.id}/proposta`}>
                               <Eye className="h-4 w-4" />
