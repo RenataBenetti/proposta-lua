@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, Save, Eye } from "lucide-react";
+import SeletorOpcao from "@/components/SeletorOpcao";
 
 interface OrcamentoItem {
   produto_id: string | null;
@@ -192,10 +193,12 @@ export default function NovoOrcamentoPage() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label>Título da proposta</Label>
+            <SeletorOpcao tipo="titulo" onSelect={setTituloProposta} />
             <Input value={tituloProposta} onChange={(e) => setTituloProposta(e.target.value)} placeholder="Ex: Proposta de Produção de Podcast" />
           </div>
           <div className="space-y-2">
             <Label>Objeto</Label>
+            <SeletorOpcao tipo="objeto" onSelect={setObjeto} />
             <Textarea value={objeto} onChange={(e) => setObjeto(e.target.value)} placeholder="Descrição do serviço que será prestado" rows={3} />
           </div>
         </CardContent>
@@ -342,10 +345,12 @@ export default function NovoOrcamentoPage() {
            <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label>Validade da proposta</Label>
+              <SeletorOpcao tipo="validade" onSelect={setValidade} />
               <Input value={validade} onChange={(e) => setValidade(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label>Condições de pagamento</Label>
+              <SeletorOpcao tipo="condicoes_pagamento" onSelect={setCondicoes} />
               <Textarea value={condicoes} onChange={(e) => setCondicoes(e.target.value)} rows={2} />
             </div>
           </div>
