@@ -98,6 +98,27 @@ export type Database = {
         }
         Relationships: []
       }
+      opcoes_proposta: {
+        Row: {
+          created_at: string
+          id: string
+          tipo: string
+          valor: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          tipo: string
+          valor: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          tipo?: string
+          valor?: string
+        }
+        Relationships: []
+      }
       orcamento_itens: {
         Row: {
           descricao_item: string

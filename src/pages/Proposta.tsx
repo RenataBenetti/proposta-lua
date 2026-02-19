@@ -38,7 +38,7 @@ export default function PropostaPage() {
       {/* Toolbar */}
       <div className="no-print sticky top-0 z-10 flex items-center justify-between border-b bg-card px-6 py-3 shadow-sm">
         <Button variant="ghost" asChild>
-          <Link to="/orcamentos"><ArrowLeft className="mr-2 h-4 w-4" />Voltar</Link>
+          <Link to="/"><ArrowLeft className="mr-2 h-4 w-4" />Voltar</Link>
         </Button>
         <Button onClick={() => window.print()}>
           <Printer className="mr-2 h-4 w-4" />Imprimir / Salvar PDF

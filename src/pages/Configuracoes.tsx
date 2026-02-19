@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, X } from "lucide-react";
+import OpcoesPadraoSection from "@/components/OpcoesPadraoSection";
 
 export default function ConfiguracoesPage() {
   const { data: config, isLoading } = useEmpresaConfig();
@@ -193,6 +194,8 @@ export default function ConfiguracoesPage() {
           </CardContent>
         </Card>
       </form>
+
+      <OpcoesPadraoSection />
     </div>
   );
 }
