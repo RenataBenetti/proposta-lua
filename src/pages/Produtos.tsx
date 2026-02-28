@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useProdutos, useCreateProduto, useUpdateProduto } from "@/hooks/useProdutos";
+import { useProdutos, useCreateProduto, useUpdateProduto, useDeleteProduto } from "@/hooks/useProdutos";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Package } from "lucide-react";
+import { Plus, Pencil, Package, Trash2 } from "lucide-react";
 import { Tables } from "@/integrations/supabase/types";
 
 type Produto = Tables<"produtos">;
@@ -27,6 +27,7 @@ export default function ProdutosPage() {
   const { data: produtos, isLoading } = useProdutos();
   const createProduto = useCreateProduto();
   const updateProduto = useUpdateProduto();
+  const deleteProduto = useDeleteProduto();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Produto | null>(null);
@@ -157,6 +158,16 @@ export default function ProdutosPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="icon" onClick={() => openEdit(p)}><Pencil className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={async () => {
+                        if (confirm("Tem certeza que deseja excluir este produto?")) {
+                          try {
+                            await deleteProduto.mutateAsync(p.id);
+                            toast({ title: "Produto excluído com sucesso" });
+                          } catch {
+                            toast({ title: "Erro ao excluir produto", variant: "destructive" });
+                          }
+                        }
+                      }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </TableCell>
                   </TableRow>
                 ))}
