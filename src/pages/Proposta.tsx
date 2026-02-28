@@ -150,7 +150,7 @@ export default function PropostaPage() {
           {orcamento.observacoes_gerais && (
             <div className="mb-6 text-sm">
               <p className="font-bold mb-1">Observações:</p>
-              <p className="text-muted-foreground whitespace-pre-line">{orcamento.observacoes_gerais}</p>
+              <div className="text-muted-foreground whitespace-pre-line" dangerouslySetInnerHTML={{ __html: orcamento.observacoes_gerais.replace(/\n/g, '<br/>') }} />
             </div>
           )}
 
