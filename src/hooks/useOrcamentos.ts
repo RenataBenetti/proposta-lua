@@ -133,3 +133,17 @@ export function useDeleteOrcamento() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["orcamentos"] }),
   });
 }
+
+export function useUpdateOrcamentoStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const { error } = await supabase
+        .from("orcamentos")
+        .update({ status })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orcamentos"] }),
+  });
+}
