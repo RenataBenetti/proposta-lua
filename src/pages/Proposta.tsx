@@ -103,7 +103,7 @@ export default function PropostaPage() {
                 <tbody>
                   {orcamento.orcamento_itens.map((item) => (
                     <tr key={item.id} className="border-b border-muted">
-                      <td className="py-1.5 pr-4 text-muted-foreground">{item.descricao_item}</td>
+                      <td className="py-1.5 pr-4 text-muted-foreground whitespace-pre-line">{item.descricao_item}</td>
                       <td className="py-1.5 text-right whitespace-nowrap">{formatCurrency(item.valor_total_item)}</td>
                     </tr>
                   ))}
