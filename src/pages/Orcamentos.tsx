@@ -1,8 +1,9 @@
-import { useOrcamentos, useDeleteOrcamento } from "@/hooks/useOrcamentos";
+import { useOrcamentos, useDeleteOrcamento, useUpdateOrcamentoStatus } from "@/hooks/useOrcamentos";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Eye, Trash2, FileText, Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -11,14 +12,14 @@ import { ptBR } from "date-fns/locale";
 
 const statusMap: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   rascunho: { label: "Rascunho", variant: "secondary" },
-  enviado: { label: "Enviado", variant: "default" },
-  aceito: { label: "Aceito", variant: "outline" },
-  recusado: { label: "Recusado", variant: "destructive" },
+  realizado: { label: "Realizado", variant: "default" },
+  fechado: { label: "Fechado", variant: "outline" },
 };
 
 export default function OrcamentosPage() {
   const { data: orcamentos, isLoading } = useOrcamentos();
   const deleteOrcamento = useDeleteOrcamento();
+  const updateStatus = useUpdateOrcamentoStatus();
   const { toast } = useToast();
 
   const handleDelete = async (id: string) => {
@@ -94,7 +95,26 @@ export default function OrcamentosPage() {
                       </TableCell>
                       <TableCell>{formatCurrency(orc.valor_total)}</TableCell>
                       <TableCell>
-                        <Badge variant={status.variant}>{status.label}</Badge>
+                        <Select
+                          value={orc.status}
+                          onValueChange={async (value) => {
+                            try {
+                              await updateStatus.mutateAsync({ id: orc.id, status: value });
+                              toast({ title: `Status alterado para ${statusMap[value]?.label || value}` });
+                            } catch {
+                              toast({ title: "Erro ao alterar status", variant: "destructive" });
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="h-8 w-[130px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Object.entries(statusMap).map(([key, { label }]) => (
+                              <SelectItem key={key} value={key}>{label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
