@@ -13,6 +13,7 @@ import ProdutosPage from "./pages/Produtos";
 import ConfiguracoesPage from "./pages/Configuracoes";
 import NovoOrcamentoPage from "./pages/NovoOrcamento";
 import PropostaPage from "./pages/Proposta";
+import RelatoriosPage from "./pages/Relatorios";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AppLayout><OrcamentosPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/relatorios"
+        element={
+          <ProtectedRoute>
+            <AppLayout><RelatoriosPage /></AppLayout>
           </ProtectedRoute>
         }
       />

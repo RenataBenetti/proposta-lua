@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { FileText, Users, Package, Settings, Mic, LogOut, Menu, X } from "lucide-react";
+import { FileText, Users, Package, Settings, Mic, LogOut, Menu, X, BarChart3 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { title: "Orçamentos", path: "/", icon: FileText },
+  { title: "Relatórios", path: "/relatorios", icon: BarChart3 },
   { title: "Clientes", path: "/clientes", icon: Users },
   { title: "Produtos", path: "/produtos", icon: Package },
   { title: "Configurações", path: "/configuracoes", icon: Settings },
