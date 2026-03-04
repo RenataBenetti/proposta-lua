@@ -89,30 +89,32 @@ export default function PropostaPage() {
             </div>
           )}
 
-          {/* Items */}
+          {/* Items + Values */}
           {orcamento.orcamento_itens && orcamento.orcamento_itens.length > 0 && (
             <div className="mb-6 text-sm">
               <p className="font-bold mb-2">Escopo dos serviços:</p>
-              <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                {orcamento.orcamento_itens.map((item) => (
-                  <li key={item.id}>{item.descricao_item}</li>
-                ))}
-              </ul>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left py-1 font-semibold">Descrição</th>
+                    <th className="text-right py-1 font-semibold">Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orcamento.orcamento_itens.map((item) => (
+                    <tr key={item.id} className="border-b border-muted">
+                      <td className="py-1.5 pr-4 text-muted-foreground">{item.descricao_item}</td>
+                      <td className="py-1.5 text-right whitespace-nowrap">{formatCurrency(item.valor_total_item)}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td className="py-2 pr-4 font-bold">Total</td>
+                    <td className="py-2 text-right font-bold whitespace-nowrap">{formatCurrency(orcamento.valor_total)}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           )}
-
-          {/* Total */}
-          <div className="mb-6 text-sm">
-            <p className="font-bold mb-2">Valor:</p>
-            <table className="text-sm">
-              <tbody>
-                <tr>
-                  <td className="pr-8 py-1">Valor total</td>
-                  <td className="py-1 font-semibold text-right">{formatCurrency(orcamento.valor_total)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
 
           {/* Payment conditions */}
           {orcamento.condicoes_pagamento && (
