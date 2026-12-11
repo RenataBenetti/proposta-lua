@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Printer } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { agruparOpcoes } from "@/lib/opcoes";
 
 export default function PropostaPage() {
   const { id } = useParams();
@@ -91,28 +92,46 @@ export default function PropostaPage() {
 
           {/* Items + Values */}
           {orcamento.orcamento_itens && orcamento.orcamento_itens.length > 0 && (
-            <div className="mb-6 text-sm">
-              <p className="font-bold mb-2">Escopo dos serviços:</p>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-1 font-semibold">Descrição</th>
-                    <th className="text-right py-1 font-semibold">Valor</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {orcamento.orcamento_itens.map((item) => (
-                    <tr key={item.id} className="border-b border-muted">
-                      <td className="py-1.5 pr-4 text-muted-foreground whitespace-pre-line">{item.descricao_item}</td>
-                      <td className="py-1.5 text-right whitespace-nowrap">{formatCurrency(item.valor_total_item)}</td>
-                    </tr>
-                  ))}
-                  <tr>
-                    <td className="py-2 pr-4 font-bold">Total</td>
-                    <td className="py-2 text-right font-bold whitespace-nowrap">{formatCurrency(orcamento.valor_total)}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div className="mb-6 space-y-5 text-sm">
+              {(
+                agruparOpcoes(orcamento.orcamento_itens, (i) => i.valor_total_item)?.map((g) => ({
+                  titulo: `Opção ${g.nome}`,
+                  itens: g.itens,
+                  total: g.total,
+                })) ?? [
+                  {
+                    titulo: "",
+                    itens: orcamento.orcamento_itens,
+                    total: orcamento.valor_total,
+                  },
+                ]
+              ).map((bloco, idx) => (
+                <div key={idx}>
+                  <p className="font-bold mb-2">
+                    {bloco.titulo ? `Escopo dos serviços — ${bloco.titulo}:` : "Escopo dos serviços:"}
+                  </p>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left py-1 font-semibold">Descrição</th>
+                        <th className="text-right py-1 font-semibold">Valor</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bloco.itens.map((item) => (
+                        <tr key={item.id} className="border-b border-muted">
+                          <td className="py-1.5 pr-4 text-muted-foreground whitespace-pre-line">{item.descricao_item}</td>
+                          <td className="py-1.5 text-right whitespace-nowrap">{formatCurrency(item.valor_total_item)}</td>
+                        </tr>
+                      ))}
+                      <tr>
+                        <td className="py-2 pr-4 font-bold">{bloco.titulo ? `Total — ${bloco.titulo}` : "Total"}</td>
+                        <td className="py-2 text-right font-bold whitespace-nowrap">{formatCurrency(bloco.total)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              ))}
             </div>
           )}
 

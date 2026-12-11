@@ -123,6 +123,7 @@ export type Database = {
         Row: {
           descricao_item: string
           id: string
+          opcao: string | null
           orcamento_id: string
           produto_id: string | null
           quantidade: number
@@ -132,6 +133,7 @@ export type Database = {
         Insert: {
           descricao_item: string
           id?: string
+          opcao?: string | null
           orcamento_id: string
           produto_id?: string | null
           quantidade?: number
@@ -141,6 +143,7 @@ export type Database = {
         Update: {
           descricao_item?: string
           id?: string
+          opcao?: string | null
           orcamento_id?: string
           produto_id?: string | null
           quantidade?: number
@@ -170,6 +173,7 @@ export type Database = {
           cliente_id: string | null
           condicoes_pagamento: string | null
           created_at: string
+          data_aprovacao: string | null
           data_criacao: string
           id: string
           nome_responsavel: string | null
@@ -187,6 +191,7 @@ export type Database = {
           cliente_id?: string | null
           condicoes_pagamento?: string | null
           created_at?: string
+          data_aprovacao?: string | null
           data_criacao?: string
           id?: string
           nome_responsavel?: string | null
@@ -204,6 +209,7 @@ export type Database = {
           cliente_id?: string | null
           condicoes_pagamento?: string | null
           created_at?: string
+          data_aprovacao?: string | null
           data_criacao?: string
           id?: string
           nome_responsavel?: string | null

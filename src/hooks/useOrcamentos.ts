@@ -55,6 +55,7 @@ interface CreateOrcamentoData {
     quantidade: number;
     valor_unitario: number;
     valor_total_item: number;
+    opcao?: string | null;
   }[];
 }
 
@@ -141,7 +142,10 @@ export function useUpdateOrcamentoStatus() {
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
       const { error } = await supabase
         .from("orcamentos")
-        .update({ status })
+        .update({
+          status,
+          data_aprovacao: normalizeStatus(status) === "aprovado" ? new Date().toISOString() : null,
+        })
         .eq("id", id);
       if (error) throw error;
     },
@@ -186,6 +190,7 @@ export function useDuplicateOrcamento() {
         quantidade: item.quantidade,
         valor_unitario: item.valor_unitario,
         valor_total_item: item.valor_total_item,
+        opcao: item.opcao,
       }));
       if (itens.length > 0) {
         const { error: itensError } = await supabase.from("orcamento_itens").insert(itens);

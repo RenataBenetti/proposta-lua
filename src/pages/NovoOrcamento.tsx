@@ -14,12 +14,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, Save, Eye } from "lucide-react";
 import SeletorOpcao from "@/components/SeletorOpcao";
+import { agruparOpcoes, totalDaProposta } from "@/lib/opcoes";
 
 interface OrcamentoItem {
   produto_id: string | null;
   descricao_item: string;
   quantidade: number;
   valor_unitario: number;
+  opcao: string;
 }
 
 export default function NovoOrcamentoPage() {
@@ -65,6 +67,7 @@ export default function NovoOrcamentoPage() {
           descricao_item: item.descricao_item,
           quantidade: item.quantidade,
           valor_unitario: item.valor_unitario,
+          opcao: item.opcao || "",
         }))
       );
       setLoaded(true);
@@ -84,7 +87,7 @@ export default function NovoOrcamentoPage() {
   const [novoCliente, setNovoCliente] = useState({ nome: "", empresa: "", email: "", telefone: "" });
 
   const addItem = () => {
-    setItens([...itens, { produto_id: null, descricao_item: "", quantidade: 1, valor_unitario: 0 }]);
+    setItens([...itens, { produto_id: null, descricao_item: "", quantidade: 1, valor_unitario: 0, opcao: "" }]);
   };
 
   const updateItem = (index: number, updates: Partial<OrcamentoItem>) => {
@@ -106,7 +109,10 @@ export default function NovoOrcamentoPage() {
     }
   };
 
-  const subtotal = itens.reduce((sum, item) => sum + item.quantidade * item.valor_unitario, 0);
+  const valorItem = (item: OrcamentoItem) => item.quantidade * item.valor_unitario;
+  const grupos = agruparOpcoes(itens, valorItem);
+  const subtotal = totalDaProposta(itens, valorItem);
+  const nomesOpcoes = Array.from(new Set(itens.map((i) => i.opcao.trim()).filter(Boolean)));
 
   const formatCurrency = (v: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
@@ -136,6 +142,7 @@ export default function NovoOrcamentoPage() {
       cidade: cidade || undefined,
       itens: itens.map((item) => ({
         ...item,
+        opcao: item.opcao.trim() || null,
         valor_total_item: item.quantidade * item.valor_unitario,
       })),
     };
@@ -273,6 +280,11 @@ export default function NovoOrcamentoPage() {
           {itens.length === 0 && (
             <p className="py-8 text-center text-muted-foreground">Clique em "Adicionar item" para começar</p>
           )}
+          <datalist id="opcoes-existentes">
+            {nomesOpcoes.map((nome) => (
+              <option key={nome} value={nome} />
+            ))}
+          </datalist>
           {itens.map((item, index) => (
             <div key={index} className="rounded-lg border p-4 space-y-3">
               <div className="flex items-start gap-2">
@@ -295,6 +307,15 @@ export default function NovoOrcamentoPage() {
                       onChange={(e) => updateItem(index, { descricao_item: e.target.value })}
                       placeholder="Descrição que aparecerá na proposta"
                       rows={2}
+                    />
+                  </div>
+                  <div>
+                    <Label>Opção (opcional)</Label>
+                    <Input
+                      list="opcoes-existentes"
+                      value={item.opcao}
+                      onChange={(e) => updateItem(index, { opcao: e.target.value })}
+                      placeholder='Ex: Básico, Completo. Deixe vazio se vale para todas as opções'
                     />
                   </div>
                   <div className="grid grid-cols-3 gap-3">
@@ -338,10 +359,24 @@ export default function NovoOrcamentoPage() {
           <CardTitle className="text-lg">Resumo do orçamento</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between rounded-lg bg-muted p-4">
-            <span className="text-lg font-semibold">Total</span>
-            <span className="text-2xl font-bold text-primary">{formatCurrency(subtotal)}</span>
-          </div>
+          {grupos ? (
+            <div className="space-y-2 rounded-lg bg-muted p-4">
+              {grupos.map((g) => (
+                <div key={g.nome} className="flex items-center justify-between">
+                  <span className="font-semibold">Opção {g.nome}</span>
+                  <span className="text-xl font-bold text-primary">{formatCurrency(g.total)}</span>
+                </div>
+              ))}
+              <p className="text-xs text-muted-foreground">
+                Na lista e no painel, a proposta vale a menor opção ({formatCurrency(subtotal)}).
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between rounded-lg bg-muted p-4">
+              <span className="text-lg font-semibold">Total</span>
+              <span className="text-2xl font-bold text-primary">{formatCurrency(subtotal)}</span>
+            </div>
+          )}
            <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label>Validade da proposta</Label>

@@ -61,9 +61,9 @@ export default function PainelPage() {
     const abertos = lista.filter((o) => STATUS_EM_ABERTO.includes(o.status));
     const aprovados = lista.filter((o) => o.status === "aprovado");
     const inicioMes = startOfMonth(new Date());
-    const aprovadosMes = aprovados.filter(
-      (o) => new Date(o.data_criacao) >= inicioMes,
-    );
+    const dataAprovacao = (o: (typeof lista)[number]) =>
+      new Date(o.data_aprovacao ?? o.data_criacao);
+    const aprovadosMes = aprovados.filter((o) => dataAprovacao(o) >= inicioMes);
 
     const porStatus = STATUS_LISTA.map((st) => {
       const doStatus = lista.filter((o) => o.status === st);
@@ -75,8 +75,13 @@ export default function PainelPage() {
     );
     const porMes = meses.map((inicio) => {
       const chave = format(inicio, "yyyy-MM");
+      // Aprovadas contam no mês em que foram aprovadas; as demais, no mês em que foram criadas.
       const doMes = lista.filter(
-        (o) => format(new Date(o.data_criacao), "yyyy-MM") === chave,
+        (o) =>
+          format(
+            o.status === "aprovado" ? dataAprovacao(o) : new Date(o.data_criacao),
+            "yyyy-MM",
+          ) === chave,
       );
       return {
         mes: format(inicio, "MMM/yy", { locale: ptBR }),
