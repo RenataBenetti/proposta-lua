@@ -6,16 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Eye, Trash2, FileText, Pencil, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { STATUS_MAP as statusMap, STATUS_LISTA } from "@/lib/status";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-const statusMap: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
-  rascunho: { label: "Rascunho", variant: "secondary" },
-  realizado: { label: "Realizado", variant: "default" },
-  fechado: { label: "Fechado", variant: "outline" },
-  cancelado: { label: "Cancelado", variant: "destructive" },
-};
 
 export default function OrcamentosPage() {
   const { data: orcamentos, isLoading } = useOrcamentos();
@@ -23,6 +19,9 @@ export default function OrcamentosPage() {
   const updateStatus = useUpdateOrcamentoStatus();
   const duplicateOrcamento = useDuplicateOrcamento();
   const { toast } = useToast();
+  const [filtro, setFiltro] = useState<string>("todos");
+  const contagem = (st: string) => (orcamentos ?? []).filter((o) => st === "todos" || o.status === st).length;
+  const visiveis = (orcamentos ?? []).filter((o) => filtro === "todos" || o.status === filtro);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Tem certeza que deseja excluir este orçamento?")) return;
@@ -62,13 +61,26 @@ export default function OrcamentosPage() {
         </Button>
       </div>
 
+      <div className="flex flex-wrap gap-2">
+        {["todos", ...STATUS_LISTA].map((st) => (
+          <Button
+            key={st}
+            size="sm"
+            variant={filtro === st ? "default" : "outline"}
+            onClick={() => setFiltro(st)}
+          >
+            {st === "todos" ? "Todos" : statusMap[st as keyof typeof statusMap].label} ({contagem(st)})
+          </Button>
+        ))}
+      </div>
+
       <Card>
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             </div>
-          ) : !orcamentos?.length ? (
+          ) : !visiveis.length ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <FileText className="mb-4 h-12 w-12 text-muted-foreground/50" />
               <p className="text-muted-foreground">Nenhum orçamento criado ainda</p>
@@ -89,7 +101,7 @@ export default function OrcamentosPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {orcamentos.map((orc) => {
+                {visiveis.map((orc) => {
                   const status = statusMap[orc.status] || statusMap.rascunho;
                   return (
                     <TableRow key={orc.id}>

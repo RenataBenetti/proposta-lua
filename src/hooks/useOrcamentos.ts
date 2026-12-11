@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Tables } from "@/integrations/supabase/types";
+import { normalizeStatus } from "@/lib/status";
 
 type Orcamento = Tables<"orcamentos"> & {
   clientes?: Tables<"clientes"> | null;
@@ -16,7 +17,7 @@ export function useOrcamentos() {
         .select("*, clientes(*)")
         .order("data_criacao", { ascending: false });
       if (error) throw error;
-      return data as Orcamento[];
+      return (data as Orcamento[]).map((o) => ({ ...o, status: normalizeStatus(o.status) }));
     },
   });
 }

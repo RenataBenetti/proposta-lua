@@ -18,6 +18,8 @@ import {
 import { ptBR } from "date-fns/locale";
 import { MessageCircle } from "lucide-react";
 import { useOrcamentos } from "@/hooks/useOrcamentos";
+import { STATUS_EM_ABERTO, STATUS_LISTA, STATUS_MAP } from "@/lib/status";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -36,16 +38,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-// "realizado" e "fechado" contam como negócio ganho; "rascunho" é proposta em aberto;
-// "cancelado" fica de fora das contas de aberto e ganho.
-const STATUS_GANHOS = ["realizado", "fechado"];
-const STATUS_LABEL: Record<string, string> = {
-  rascunho: "Rascunho",
-  realizado: "Realizado",
-  fechado: "Fechado",
-  cancelado: "Cancelado",
-};
-
 const formatCurrency = (v: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
     v,
@@ -60,20 +52,23 @@ function linkWhatsApp(telefone: string | null | undefined, mensagem: string) {
 
 export default function PainelPage() {
   const { data: orcamentos, isLoading } = useOrcamentos();
-  const [diasParado, setDiasParado] = useState("3");
+  const [diasParado, setDiasParado] = useState("0");
   const [statusFiltro, setStatusFiltro] = useState("aberto");
 
   const resumo = useMemo(() => {
     const lista = orcamentos ?? [];
-    const ganhos = lista.filter((o) => STATUS_GANHOS.includes(o.status));
-    const abertos = lista.filter(
-      (o) => o.status !== "cancelado" && !STATUS_GANHOS.includes(o.status),
-    );
     const soma = (l: typeof lista) => l.reduce((t, o) => t + o.valor_total, 0);
+    const abertos = lista.filter((o) => STATUS_EM_ABERTO.includes(o.status));
+    const aprovados = lista.filter((o) => o.status === "aprovado");
     const inicioMes = startOfMonth(new Date());
-    const ganhosMes = ganhos.filter(
+    const aprovadosMes = aprovados.filter(
       (o) => new Date(o.data_criacao) >= inicioMes,
     );
+
+    const porStatus = STATUS_LISTA.map((st) => {
+      const doStatus = lista.filter((o) => o.status === st);
+      return { status: st, qtd: doStatus.length, valor: soma(doStatus) };
+    });
 
     const meses = Array.from({ length: 6 }, (_, i) =>
       startOfMonth(subMonths(new Date(), 5 - i)),
@@ -85,24 +80,24 @@ export default function PainelPage() {
       );
       return {
         mes: format(inicio, "MMM/yy", { locale: ptBR }),
-        Ganhos: soma(doMes.filter((o) => STATUS_GANHOS.includes(o.status))),
+        Aprovados: soma(doMes.filter((o) => o.status === "aprovado")),
         "Em aberto": soma(
-          doMes.filter(
-            (o) =>
-              o.status !== "cancelado" && !STATUS_GANHOS.includes(o.status),
-          ),
+          doMes.filter((o) => STATUS_EM_ABERTO.includes(o.status)),
         ),
+        Recusados: soma(doMes.filter((o) => o.status === "recusado")),
       };
     });
 
     return {
       total: lista.length,
-      taxa: lista.length ? (ganhos.length / lista.length) * 100 : 0,
+      valorTotal: soma(lista),
+      taxa: lista.length ? (aprovados.length / lista.length) * 100 : 0,
       valorAberto: soma(abertos),
       qtdAbertos: abertos.length,
-      valorGanhosMes: soma(ganhosMes),
-      qtdGanhosMes: ganhosMes.length,
-      ticketGanho: ganhos.length ? soma(ganhos) / ganhos.length : 0,
+      valorAprovadosMes: soma(aprovadosMes),
+      qtdAprovadosMes: aprovadosMes.length,
+      ticketAprovado: aprovados.length ? soma(aprovados) / aprovados.length : 0,
+      porStatus,
       porMes,
     };
   }, [orcamentos]);
@@ -114,7 +109,7 @@ export default function PainelPage() {
         statusFiltro === "todos"
           ? true
           : statusFiltro === "aberto"
-            ? o.status === "rascunho"
+            ? STATUS_EM_ABERTO.includes(o.status)
             : o.status === statusFiltro,
       )
       .map((o) => ({
@@ -142,6 +137,37 @@ export default function PainelPage() {
         </p>
       </div>
 
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Todos
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">{resumo.total}</p>
+            <p className="text-xs text-muted-foreground">
+              {formatCurrency(resumo.valorTotal)}
+            </p>
+          </CardContent>
+        </Card>
+        {resumo.porStatus.map(({ status, qtd, valor }) => (
+          <Card key={status}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {STATUS_MAP[status].label}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold">{qtd}</p>
+              <p className="text-xs text-muted-foreground">
+                {formatCurrency(valor)}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
@@ -161,22 +187,22 @@ export default function PainelPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Fechado neste mês
+              Aprovado neste mês
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
-              {formatCurrency(resumo.valorGanhosMes)}
+              {formatCurrency(resumo.valorAprovadosMes)}
             </p>
             <p className="text-xs text-muted-foreground">
-              {resumo.qtdGanhosMes} propostas
+              {resumo.qtdAprovadosMes} propostas
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Taxa de fechamento
+              Taxa de aprovação
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -189,15 +215,15 @@ export default function PainelPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Ticket médio fechado
+              Ticket médio aprovado
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">
-              {formatCurrency(resumo.ticketGanho)}
+              {formatCurrency(resumo.ticketAprovado)}
             </p>
             <p className="text-xs text-muted-foreground">
-              por proposta fechada
+              por proposta aprovada
             </p>
           </CardContent>
         </Card>
@@ -223,13 +249,18 @@ export default function PainelPage() {
                 />
                 <Tooltip formatter={(v: number) => formatCurrency(v)} />
                 <Bar
-                  dataKey="Ganhos"
+                  dataKey="Aprovados"
                   fill="hsl(19 100% 50%)"
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar
                   dataKey="Em aberto"
                   fill="hsl(0 0% 70%)"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Bar
+                  dataKey="Recusados"
+                  fill="hsl(0 70% 55%)"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
@@ -239,11 +270,11 @@ export default function PainelPage() {
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-base">Para dar retorno</CardTitle>
+            <CardTitle className="text-base">Propostas</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Das maiores para as menores
+              Das maiores para as menores. Use o WhatsApp para dar retorno.
             </p>
           </div>
           <div className="flex gap-2">
@@ -254,9 +285,11 @@ export default function PainelPage() {
               <SelectContent>
                 <SelectItem value="todos">Todos os status</SelectItem>
                 <SelectItem value="aberto">Em aberto</SelectItem>
-                <SelectItem value="realizado">Realizadas</SelectItem>
-                <SelectItem value="fechado">Fechadas</SelectItem>
-                <SelectItem value="cancelado">Canceladas</SelectItem>
+                {STATUS_LISTA.map((st) => (
+                  <SelectItem key={st} value={st}>
+                    {STATUS_MAP[st].label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <Select value={diasParado} onValueChange={setDiasParado}>
@@ -265,10 +298,10 @@ export default function PainelPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="0">Qualquer idade</SelectItem>
-                <SelectItem value="3">Paradas há 3+ dias</SelectItem>
-                <SelectItem value="7">Paradas há 7+ dias</SelectItem>
-                <SelectItem value="15">Paradas há 15+ dias</SelectItem>
-                <SelectItem value="30">Paradas há 30+ dias</SelectItem>
+                <SelectItem value="3">Há 3+ dias</SelectItem>
+                <SelectItem value="7">Há 7+ dias</SelectItem>
+                <SelectItem value="15">Há 15+ dias</SelectItem>
+                <SelectItem value="30">Há 30+ dias</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -297,6 +330,7 @@ export default function PainelPage() {
                     orc.clientes?.telefone,
                     `Olá${nome ? `, ${nome}` : ""}! Tudo bem? Passando para saber se você conseguiu avaliar a proposta nº ${orc.numero ?? ""} que enviamos. Posso ajudar com alguma dúvida?`,
                   );
+                  const st = STATUS_MAP[orc.status];
                   return (
                     <TableRow key={orc.id}>
                       <TableCell>{orc.numero || "—"}</TableCell>
@@ -305,7 +339,7 @@ export default function PainelPage() {
                       </TableCell>
                       <TableCell>{formatCurrency(orc.valor_total)}</TableCell>
                       <TableCell>
-                        {STATUS_LABEL[orc.status] ?? orc.status}
+                        <Badge variant={st.variant}>{st.label}</Badge>
                       </TableCell>
                       <TableCell>
                         {dias} {dias === 1 ? "dia" : "dias"}
