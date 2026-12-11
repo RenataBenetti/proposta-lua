@@ -14,6 +14,7 @@ const statusMap: Record<string, { label: string; variant: "default" | "secondary
   rascunho: { label: "Rascunho", variant: "secondary" },
   realizado: { label: "Realizado", variant: "default" },
   fechado: { label: "Fechado", variant: "outline" },
+  cancelado: { label: "Cancelado", variant: "destructive" },
 };
 
 export default function OrcamentosPage() {

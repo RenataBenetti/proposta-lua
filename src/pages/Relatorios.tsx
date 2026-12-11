@@ -12,10 +12,11 @@ import { format, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
-const statusMap: Record<string, { label: string; variant: "default" | "secondary" | "outline" }> = {
+const statusMap: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
   rascunho: { label: "Rascunho", variant: "secondary" },
   realizado: { label: "Realizado", variant: "default" },
   fechado: { label: "Fechado", variant: "outline" },
+  cancelado: { label: "Cancelado", variant: "destructive" },
 };
 
 export default function RelatoriosPage() {
