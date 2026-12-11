@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PainelPage from "@/pages/Painel";
 import AppLayout from "@/components/AppLayout";
 import AuthPage from "./pages/Auth";
 import OrcamentosPage from "./pages/Orcamentos";
@@ -27,6 +28,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AppLayout><OrcamentosPage /></AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/painel"
+        element={
+          <ProtectedRoute>
+            <AppLayout><PainelPage /></AppLayout>
           </ProtectedRoute>
         }
       />

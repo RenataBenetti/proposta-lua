@@ -1,10 +1,10 @@
-import { useOrcamentos, useDeleteOrcamento, useUpdateOrcamentoStatus } from "@/hooks/useOrcamentos";
+import { useOrcamentos, useDeleteOrcamento, useUpdateOrcamentoStatus, useDuplicateOrcamento } from "@/hooks/useOrcamentos";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Eye, Trash2, FileText, Pencil } from "lucide-react";
+import { Plus, Eye, Trash2, FileText, Pencil, Copy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -20,6 +20,7 @@ export default function OrcamentosPage() {
   const { data: orcamentos, isLoading } = useOrcamentos();
   const deleteOrcamento = useDeleteOrcamento();
   const updateStatus = useUpdateOrcamentoStatus();
+  const duplicateOrcamento = useDuplicateOrcamento();
   const { toast } = useToast();
 
   const handleDelete = async (id: string) => {
@@ -29,6 +30,15 @@ export default function OrcamentosPage() {
       toast({ title: "Orçamento excluído com sucesso" });
     } catch {
       toast({ title: "Erro ao excluir", variant: "destructive" });
+    }
+  };
+
+  const handleDuplicate = async (id: string) => {
+    try {
+      const copia = await duplicateOrcamento.mutateAsync(id);
+      toast({ title: `Cópia criada: orçamento nº ${copia.numero}` });
+    } catch {
+      toast({ title: "Erro ao duplicar", variant: "destructive" });
     }
   };
 
@@ -122,6 +132,9 @@ export default function OrcamentosPage() {
                             <Link to={`/orcamentos/${orc.id}/editar`}>
                               <Pencil className="h-4 w-4" />
                             </Link>
+                          </Button>
+                          <Button variant="ghost" size="icon" title="Duplicar" onClick={() => handleDuplicate(orc.id)} disabled={duplicateOrcamento.isPending}>
+                            <Copy className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="icon" asChild>
                             <Link to={`/orcamentos/${orc.id}/proposta`}>
