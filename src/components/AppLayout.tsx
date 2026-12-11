@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { FileText, Users, Package, Settings, Mic, LogOut, Menu, X, BarChart3 } from "lucide-react";
+import { FileText, Users, Package, Settings, LogOut, Menu, X, BarChart3 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -33,10 +33,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         )}
       >
         <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-6">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-sidebar-primary">
-            <Mic className="h-4 w-4 text-sidebar-primary-foreground" />
+          <img src="/cristal-icone.png" alt="Cristal Studios" className="h-8 w-8 object-contain" />
+          <div className="flex flex-col leading-tight">
+            <span className="font-display text-lg font-bold text-sidebar-primary-foreground">Cristal Studios</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-sidebar-primary">Orçamentos</span>
           </div>
-          <span className="font-display text-lg font-bold text-sidebar-primary-foreground">PodOrçamento</span>
           <button className="ml-auto md:hidden" onClick={() => setMobileOpen(false)}>
             <X className="h-5 w-5" />
           </button>
@@ -81,7 +82,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button onClick={() => setMobileOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-display font-bold">PodOrçamento</span>
+          <img src="/cristal-icone.png" alt="" className="h-7 w-7 object-contain" />
+          <span className="font-display font-bold">Cristal Studios</span>
         </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>
       </div>

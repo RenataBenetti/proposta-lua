@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Mic } from "lucide-react";
 
 export default function AuthPage() {
   const [email, setEmail] = useState("");
@@ -28,14 +27,12 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen items-center justify-center bg-sidebar p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary">
-            <Mic className="h-6 w-6 text-primary-foreground" />
-          </div>
-          <CardTitle className="font-display text-2xl">PodOrçamento</CardTitle>
-          <CardDescription>Gerador de orçamentos para podcast</CardDescription>
+          <img src="/cristal-logo.png" alt="Cristal Studios" className="mx-auto mb-2 h-32 w-auto object-contain" />
+          <CardTitle className="sr-only">Cristal Studios</CardTitle>
+          <CardDescription>Sistema de orçamentos</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
