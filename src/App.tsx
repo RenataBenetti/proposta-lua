@@ -8,6 +8,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import PainelPage from "@/pages/Painel";
 import AppLayout from "@/components/AppLayout";
 import AuthPage from "./pages/Auth";
+import NovaSenhaPage from "./pages/NovaSenha";
 import OrcamentosPage from "./pages/Orcamentos";
 import ClientesPage from "./pages/Clientes";
 import ProdutosPage from "./pages/Produtos";
@@ -23,6 +24,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/auth" element={<AuthPage />} />
+      <Route path="/nova-senha" element={<NovaSenhaPage />} />
       <Route
         path="/"
         element={
